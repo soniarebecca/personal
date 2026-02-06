@@ -1,0 +1,95 @@
+<div class="max-w-4xl mx-auto px-4 py-8">
+  <div class="flex items-center justify-between mb-8">
+    <div>
+      <h1 class="text-2xl font-bold text-gray-800">Your Pages</h1>
+      <p class="text-gray-500 mt-1">Manage your bio link pages</p>
+    </div>
+    <% if (pages.length < limits.maxPages) { %>
+    <button onclick="document.getElementById('newPageModal').classList.remove('hidden')" class="btn-primary"><i class="fas fa-plus mr-2"></i>New Page</button>
+    <% } else { %>
+    <a href="/billing" class="btn-primary"><i class="fas fa-crown mr-2"></i>Upgrade for More</a>
+    <% } %>
+  </div>
+
+  <% if (flash === 'upgraded') { %>
+    <div class="bg-green-50 text-green-700 px-4 py-3 rounded-lg mb-6"><i class="fas fa-check-circle mr-2"></i>Welcome to Pro! You now have access to all premium features.</div>
+  <% } else if (flash === 'page-deleted') { %>
+    <div class="bg-gray-100 text-gray-600 px-4 py-3 rounded-lg mb-6">Page deleted successfully.</div>
+  <% } else if (flash === 'slug-taken') { %>
+    <div class="bg-red-50 text-red-600 px-4 py-3 rounded-lg mb-6">That URL slug is already taken. Try another one.</div>
+  <% } else if (flash === 'upgrade') { %>
+    <div class="bg-yellow-50 text-yellow-700 px-4 py-3 rounded-lg mb-6">You've reached the page limit for your plan. <a href="/billing" class="underline font-medium">Upgrade to Pro</a> for more.</div>
+  <% } %>
+
+  <% if (pages.length === 0) { %>
+    <div class="card p-12 text-center">
+      <i class="fas fa-link text-5xl text-gray-300 mb-4"></i>
+      <h2 class="text-xl font-bold text-gray-700 mb-2">No pages yet</h2>
+      <p class="text-gray-500 mb-6">Create your first bio link page to get started.</p>
+      <button onclick="document.getElementById('newPageModal').classList.remove('hidden')" class="btn-primary">Create Your First Page</button>
+    </div>
+  <% } else { %>
+    <div class="grid gap-4">
+      <% pages.forEach(page => { %>
+        <div class="card p-6">
+          <div class="flex items-center justify-between">
+            <div class="flex-1">
+              <div class="flex items-center gap-3 mb-2">
+                <h2 class="text-lg font-bold text-gray-800"><%= page.title %></h2>
+                <% if (!page.is_published) { %>
+                  <span class="text-xs bg-yellow-100 text-yellow-700 px-2 py-0.5 rounded-full">Draft</span>
+                <% } %>
+              </div>
+              <a href="/<%= page.slug %>" target="_blank" class="text-purple-600 text-sm hover:underline"><%= baseUrl %>/<%= page.slug %></a>
+              <div class="flex items-center gap-4 mt-3 text-sm text-gray-500">
+                <span><i class="fas fa-link mr-1"></i><%= page.linkCount %> links</span>
+                <span><i class="fas fa-eye mr-1"></i><%= page.stats.views %> views (30d)</span>
+                <span><i class="fas fa-mouse-pointer mr-1"></i><%= page.stats.clicks %> clicks (30d)</span>
+              </div>
+            </div>
+            <div class="flex items-center gap-2">
+              <a href="/dashboard/edit/<%= page.id %>" class="btn-secondary text-sm py-2 px-4"><i class="fas fa-edit mr-1"></i>Edit</a>
+              <% if (user.plan === 'pro') { %>
+                <a href="/dashboard/analytics/<%= page.id %>" class="btn-secondary text-sm py-2 px-4"><i class="fas fa-chart-bar mr-1"></i>Analytics</a>
+              <% } %>
+            </div>
+          </div>
+        </div>
+      <% }) %>
+    </div>
+  <% } %>
+
+  <div class="mt-6 text-sm text-gray-400">
+    <span><%= pages.length %> / <%= limits.maxPages %> pages used</span>
+    <% if (user.plan === 'free') { %>
+      &middot; <a href="/billing" class="text-purple-600 hover:underline">Upgrade to Pro</a> for up to 50 pages
+    <% } %>
+  </div>
+</div>
+
+<!-- New Page Modal -->
+<div id="newPageModal" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
+  <div class="card p-8 w-full max-w-md">
+    <h2 class="text-xl font-bold text-gray-800 mb-6">Create New Page</h2>
+    <form method="POST" action="/dashboard/pages/new">
+      <div class="mb-4">
+        <label class="block text-sm font-medium text-gray-700 mb-1">Page Title</label>
+        <input type="text" name="title" class="input-field" placeholder="My Awesome Links" required>
+      </div>
+      <div class="mb-6">
+        <label class="block text-sm font-medium text-gray-700 mb-1">URL Slug</label>
+        <div class="flex items-center">
+          <span class="text-gray-400 text-sm mr-1"><%= baseUrl %>/</span>
+          <input type="text" name="slug" class="input-field" placeholder="my-page" pattern="[a-zA-Z0-9_-]+" minlength="2" required>
+        </div>
+      </div>
+      <div class="flex gap-3">
+        <button type="submit" class="btn-primary flex-1">Create Page</button>
+        <button type="button" onclick="document.getElementById('newPageModal').classList.add('hidden')" class="btn-secondary flex-1">Cancel</button>
+      </div>
+    </form>
+  </div>
+</div>
+<script>
+document.getElementById('newPageModal').addEventListener('click', function(e) { if (e.target === this) this.classList.add('hidden'); });
+</script>

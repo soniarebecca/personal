@@ -1,0 +1,93 @@
+<div class="max-w-6xl mx-auto px-4 py-8">
+  <h1 class="text-2xl font-bold text-gray-800 mb-2">Admin Panel</h1>
+  <p class="text-gray-500 mb-8">Platform overview and management</p>
+
+  <!-- Stats -->
+  <div class="grid grid-cols-2 md:grid-cols-5 gap-4 mb-8">
+    <div class="card p-5 text-center">
+      <div class="text-3xl font-bold text-gray-800"><%= userStats.total %></div>
+      <div class="text-sm text-gray-500">Total Users</div>
+    </div>
+    <div class="card p-5 text-center">
+      <div class="text-3xl font-bold text-purple-600"><%= userStats.pro %></div>
+      <div class="text-sm text-gray-500">Pro Users</div>
+    </div>
+    <div class="card p-5 text-center">
+      <div class="text-3xl font-bold text-gray-600"><%= userStats.free %></div>
+      <div class="text-sm text-gray-500">Free Users</div>
+    </div>
+    <div class="card p-5 text-center">
+      <div class="text-3xl font-bold text-green-600"><%= globalStats.views %></div>
+      <div class="text-sm text-gray-500">Views (30d)</div>
+    </div>
+    <div class="card p-5 text-center">
+      <div class="text-3xl font-bold text-blue-600"><%= globalStats.clicks %></div>
+      <div class="text-sm text-gray-500">Clicks (30d)</div>
+    </div>
+  </div>
+
+  <!-- Revenue Estimate -->
+  <div class="card p-6 mb-8 gradient-bg text-white">
+    <h2 class="text-lg font-bold mb-2">Estimated Monthly Revenue</h2>
+    <div class="text-4xl font-bold">$<%= (userStats.pro * 5).toLocaleString() %></div>
+    <p class="opacity-80 mt-1"><%= userStats.pro %> Pro subscribers x $5/month</p>
+  </div>
+
+  <!-- Users Table -->
+  <div class="card p-6 mb-8">
+    <h2 class="text-lg font-bold text-gray-800 mb-4">All Users (<%= users.length %>)</h2>
+    <div class="overflow-x-auto">
+      <table class="w-full text-sm">
+        <thead>
+          <tr class="text-left text-gray-500 border-b">
+            <th class="pb-3">User</th>
+            <th class="pb-3">Email</th>
+            <th class="pb-3">Plan</th>
+            <th class="pb-3">Joined</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% users.forEach(u => { %>
+            <tr class="border-b border-gray-50">
+              <td class="py-3">
+                <span class="font-medium text-gray-800"><%= u.display_name || u.username %></span>
+                <span class="text-gray-400 text-xs ml-1">@<%= u.username %></span>
+                <% if (u.is_admin) { %><span class="text-xs bg-red-100 text-red-600 px-1.5 py-0.5 rounded ml-1">admin</span><% } %>
+              </td>
+              <td class="py-3 text-gray-600"><%= u.email %></td>
+              <td class="py-3"><span class="<%= u.plan === 'pro' ? 'badge-pro' : 'badge-free' %>"><%= u.plan %></span></td>
+              <td class="py-3 text-gray-500"><%= new Date(u.created_at).toLocaleDateString() %></td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Pages Table -->
+  <div class="card p-6">
+    <h2 class="text-lg font-bold text-gray-800 mb-4">All Pages (<%= pages.length %>)</h2>
+    <div class="overflow-x-auto">
+      <table class="w-full text-sm">
+        <thead>
+          <tr class="text-left text-gray-500 border-b">
+            <th class="pb-3">Page</th>
+            <th class="pb-3">Owner</th>
+            <th class="pb-3">Slug</th>
+            <th class="pb-3">Created</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% pages.forEach(p => { %>
+            <tr class="border-b border-gray-50">
+              <td class="py-3 font-medium text-gray-800"><%= p.title %></td>
+              <td class="py-3 text-gray-600">@<%= p.username %></td>
+              <td class="py-3"><a href="/<%= p.slug %>" target="_blank" class="text-purple-600 hover:underline">/<%= p.slug %></a></td>
+              <td class="py-3 text-gray-500"><%= new Date(p.created_at).toLocaleDateString() %></td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

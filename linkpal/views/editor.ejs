@@ -1,0 +1,163 @@
+<div class="max-w-4xl mx-auto px-4 py-8">
+  <div class="flex items-center justify-between mb-6">
+    <div>
+      <a href="/dashboard" class="text-sm text-gray-500 hover:text-gray-700 mb-2 inline-block"><i class="fas fa-arrow-left mr-1"></i>Back to Dashboard</a>
+      <h1 class="text-2xl font-bold text-gray-800">Edit: <%= page.title %></h1>
+      <a href="/<%= page.slug %>" target="_blank" class="text-purple-600 text-sm hover:underline"><%= baseUrl %>/<%= page.slug %> <i class="fas fa-external-link-alt text-xs"></i></a>
+    </div>
+    <form method="POST" action="/dashboard/pages/<%= page.id %>/delete" onsubmit="return confirm('Delete this page? This cannot be undone.')">
+      <button type="submit" class="btn-danger text-sm"><i class="fas fa-trash mr-1"></i>Delete Page</button>
+    </form>
+  </div>
+
+  <% if (flash === 'saved') { %>
+    <div class="bg-green-50 text-green-700 px-4 py-3 rounded-lg mb-6 text-sm"><i class="fas fa-check-circle mr-2"></i>Changes saved!</div>
+  <% } else if (flash === 'link-added') { %>
+    <div class="bg-green-50 text-green-700 px-4 py-3 rounded-lg mb-6 text-sm"><i class="fas fa-check-circle mr-2"></i>Link added!</div>
+  <% } else if (flash === 'link-deleted') { %>
+    <div class="bg-gray-100 text-gray-600 px-4 py-3 rounded-lg mb-6 text-sm">Link removed.</div>
+  <% } else if (flash === 'link-limit') { %>
+    <div class="bg-yellow-50 text-yellow-700 px-4 py-3 rounded-lg mb-6 text-sm">You've reached the link limit. <a href="/billing" class="underline">Upgrade to Pro</a> for more.</div>
+  <% } %>
+
+  <div class="grid md:grid-cols-3 gap-6">
+    <!-- Left: Page Settings -->
+    <div class="md:col-span-2 space-y-6">
+      <!-- Page Info -->
+      <div class="card p-6">
+        <h2 class="text-lg font-bold text-gray-800 mb-4">Page Settings</h2>
+        <form method="POST" action="/dashboard/edit/<%= page.id %>">
+          <div class="mb-4">
+            <label class="block text-sm font-medium text-gray-700 mb-1">Page Title</label>
+            <input type="text" name="title" value="<%= page.title %>" class="input-field" required>
+          </div>
+          <div class="mb-4">
+            <label class="block text-sm font-medium text-gray-700 mb-1">Bio / Description</label>
+            <textarea name="bio" rows="3" class="input-field" maxlength="500" placeholder="Tell visitors about yourself..."><%= page.bio %></textarea>
+          </div>
+          <div class="mb-4">
+            <label class="block text-sm font-medium text-gray-700 mb-1">Theme</label>
+            <div class="grid grid-cols-4 gap-2">
+              <% themes.forEach(t => { %>
+                <label class="relative cursor-pointer">
+                  <input type="radio" name="theme" value="<%= t.id %>" class="sr-only peer" <%= page.theme === t.id ? 'checked' : '' %> <%= (t.pro && user.plan !== 'pro') ? 'disabled' : '' %>>
+                  <div class="border-2 rounded-lg p-3 text-center text-sm peer-checked:border-purple-500 peer-checked:bg-purple-50 hover:border-gray-300 transition <%= (t.pro && user.plan !== 'pro') ? 'opacity-50' : '' %>">
+                    <%= t.name %>
+                    <% if (t.pro) { %><span class="badge-pro ml-1">PRO</span><% } %>
+                  </div>
+                </label>
+              <% }) %>
+            </div>
+          </div>
+          <% if (user.plan === 'pro') { %>
+          <div class="mb-4">
+            <label class="block text-sm font-medium text-gray-700 mb-1">Custom CSS <span class="badge-pro">PRO</span></label>
+            <textarea name="custom_css" rows="4" class="input-field font-mono text-sm" placeholder="/* Your custom styles */"><%= page.custom_css %></textarea>
+          </div>
+          <% } %>
+          <div class="mb-4 flex items-center gap-3">
+            <label class="relative inline-flex items-center cursor-pointer">
+              <input type="checkbox" name="is_published" class="sr-only peer" <%= page.is_published ? 'checked' : '' %>>
+              <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-purple-600"></div>
+            </label>
+            <span class="text-sm text-gray-700">Published (visible to public)</span>
+          </div>
+          <button type="submit" class="btn-primary">Save Changes</button>
+        </form>
+      </div>
+
+      <!-- Avatar URL -->
+      <div class="card p-6">
+        <h2 class="text-lg font-bold text-gray-800 mb-4">Profile Image</h2>
+        <form method="POST" action="/dashboard/edit/<%= page.id %>/avatar">
+          <div class="mb-4">
+            <label class="block text-sm font-medium text-gray-700 mb-1">Avatar Image URL</label>
+            <input type="url" name="avatar_url" value="<%= page.avatar_url %>" class="input-field" placeholder="https://example.com/your-photo.jpg">
+            <p class="text-gray-400 text-xs mt-1">Paste a URL to an image. Use <a href="https://imgur.com" target="_blank" class="text-purple-600 hover:underline">imgur.com</a> for free image hosting.</p>
+          </div>
+          <button type="submit" class="btn-secondary text-sm">Update Avatar</button>
+        </form>
+      </div>
+
+      <!-- Links -->
+      <div class="card p-6">
+        <div class="flex items-center justify-between mb-4">
+          <h2 class="text-lg font-bold text-gray-800">Links</h2>
+          <span class="text-sm text-gray-400"><%= links.length %> / <%= limits.maxLinks %></span>
+        </div>
+
+        <div id="linksContainer" class="space-y-3 mb-6">
+          <% if (links.length === 0) { %>
+            <p class="text-gray-400 text-center py-4">No links yet. Add your first link below.</p>
+          <% } %>
+          <% links.forEach((link, i) => { %>
+            <div class="border rounded-lg p-4 bg-gray-50" data-link-id="<%= link.id %>">
+              <form method="POST" action="/dashboard/edit/<%= page.id %>/links/<%= link.id %>/update">
+                <div class="grid grid-cols-2 gap-3 mb-3">
+                  <div>
+                    <label class="block text-xs text-gray-500 mb-1">Title</label>
+                    <input type="text" name="title" value="<%= link.title %>" class="input-field text-sm" required>
+                  </div>
+                  <div>
+                    <label class="block text-xs text-gray-500 mb-1">URL</label>
+                    <input type="text" name="url" value="<%= link.url %>" class="input-field text-sm" required>
+                  </div>
+                </div>
+                <div class="grid grid-cols-2 gap-3 mb-3">
+                  <div>
+                    <label class="block text-xs text-gray-500 mb-1">Icon (Font Awesome class)</label>
+                    <input type="text" name="icon" value="<%= link.icon %>" class="input-field text-sm" placeholder="fas fa-globe">
+                  </div>
+                  <div class="flex items-end gap-2">
+                    <label class="flex items-center gap-2 cursor-pointer">
+                      <input type="checkbox" name="is_active" class="rounded" <%= link.is_active ? 'checked' : '' %>>
+                      <span class="text-sm text-gray-600">Active</span>
+                    </label>
+                  </div>
+                </div>
+                <div class="flex gap-2">
+                  <button type="submit" class="btn-secondary text-xs py-1.5 px-3">Save</button>
+                  <button type="button" onclick="this.closest('.border').querySelector('.delete-form').submit()" class="text-red-500 text-xs py-1.5 px-3 hover:bg-red-50 rounded-lg">Delete</button>
+                </div>
+              </form>
+              <form method="POST" action="/dashboard/edit/<%= page.id %>/links/<%= link.id %>/delete" class="delete-form hidden"></form>
+            </div>
+          <% }) %>
+        </div>
+
+        <% if (links.length < limits.maxLinks) { %>
+        <div class="border-t pt-4">
+          <h3 class="text-sm font-semibold text-gray-700 mb-3">Add New Link</h3>
+          <form method="POST" action="/dashboard/edit/<%= page.id %>/links/add">
+            <div class="grid grid-cols-2 gap-3 mb-3">
+              <input type="text" name="title" class="input-field text-sm" placeholder="Link title" required>
+              <input type="text" name="url" class="input-field text-sm" placeholder="https://example.com" required>
+            </div>
+            <div class="flex gap-3 items-end">
+              <input type="text" name="icon" class="input-field text-sm" placeholder="Icon (e.g. fab fa-twitter)" style="max-width: 250px;">
+              <button type="submit" class="btn-primary text-sm py-2.5"><i class="fas fa-plus mr-1"></i>Add Link</button>
+            </div>
+          </form>
+        </div>
+        <% } else { %>
+        <div class="border-t pt-4 text-center">
+          <p class="text-gray-500 text-sm">Link limit reached. <a href="/billing" class="text-purple-600 hover:underline">Upgrade to Pro</a> for up to 100 links.</p>
+        </div>
+        <% } %>
+      </div>
+    </div>
+
+    <!-- Right: Preview -->
+    <div>
+      <div class="card p-4 sticky top-4">
+        <h2 class="text-sm font-bold text-gray-600 mb-3 text-center">LIVE PREVIEW</h2>
+        <div class="border rounded-lg overflow-hidden" style="height: 500px;">
+          <iframe src="/<%= page.slug %>" class="w-full h-full" id="previewFrame"></iframe>
+        </div>
+        <div class="mt-3 text-center">
+          <a href="/<%= page.slug %>" target="_blank" class="text-purple-600 text-sm hover:underline">Open full page <i class="fas fa-external-link-alt text-xs"></i></a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

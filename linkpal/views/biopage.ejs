@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= page.title %> | LinkPal</title>
+  <meta name="description" content="<%= page.bio || page.title %>">
+  <meta property="og:title" content="<%= page.title %>">
+  <meta property="og:description" content="<%= page.bio || 'Check out my links' %>">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { min-height: 100vh; display: flex; flex-direction: column; align-items: center; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
+    .container { width: 100%; max-width: 680px; padding: 40px 20px; flex: 1; }
+    .avatar { width: 96px; height: 96px; border-radius: 50%; object-fit: cover; margin: 0 auto 16px; display: block; border: 3px solid rgba(255,255,255,0.3); }
+    .avatar-placeholder { width: 96px; height: 96px; border-radius: 50%; margin: 0 auto 16px; display: flex; align-items: center; justify-content: center; font-size: 36px; font-weight: 700; }
+    .title { font-size: 22px; font-weight: 700; text-align: center; margin-bottom: 8px; }
+    .bio { text-align: center; margin-bottom: 32px; font-size: 15px; opacity: 0.8; line-height: 1.5; max-width: 400px; margin-left: auto; margin-right: auto; }
+    .links { display: flex; flex-direction: column; gap: 12px; }
+    .link-btn { display: flex; align-items: center; padding: 16px 24px; border-radius: 12px; text-decoration: none; font-weight: 600; font-size: 15px; transition: transform 0.15s, box-shadow 0.15s; }
+    .link-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(0,0,0,0.15); }
+    .link-btn:active { transform: translateY(0); }
+    .link-icon { width: 24px; text-align: center; margin-right: 14px; font-size: 18px; }
+    .link-text { flex: 1; text-align: center; }
+    .link-arrow { opacity: 0.4; font-size: 12px; }
+    .footer { text-align: center; padding: 24px; font-size: 12px; opacity: 0.5; }
+    .footer a { text-decoration: none; }
+
+    /* ===== THEMES ===== */
+
+    /* Minimal */
+    .theme-minimal body { background: #ffffff; color: #1a1a1a; }
+    .theme-minimal .avatar-placeholder { background: #f3f4f6; color: #6b7280; }
+    .theme-minimal .link-btn { background: #f9fafb; border: 1px solid #e5e7eb; color: #1a1a1a; }
+    .theme-minimal .link-btn:hover { background: #f3f4f6; }
+    .theme-minimal .footer a { color: #9ca3af; }
+
+    /* Dark */
+    .theme-dark body { background: #0f172a; color: #e2e8f0; }
+    .theme-dark .avatar-placeholder { background: #1e293b; color: #94a3b8; }
+    .theme-dark .link-btn { background: #1e293b; border: 1px solid #334155; color: #e2e8f0; }
+    .theme-dark .link-btn:hover { background: #334155; }
+    .theme-dark .footer a { color: #64748b; }
+
+    /* Gradient */
+    .theme-gradient body { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: #ffffff; min-height: 100vh; }
+    .theme-gradient .avatar-placeholder { background: rgba(255,255,255,0.2); color: #fff; }
+    .theme-gradient .avatar { border-color: rgba(255,255,255,0.5); }
+    .theme-gradient .link-btn { background: rgba(255,255,255,0.15); backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,0.2); color: #ffffff; }
+    .theme-gradient .link-btn:hover { background: rgba(255,255,255,0.25); }
+    .theme-gradient .footer a { color: rgba(255,255,255,0.5); }
+
+    /* Ocean */
+    .theme-ocean body { background: linear-gradient(180deg, #0c4a6e 0%, #164e63 50%, #155e75 100%); color: #e0f2fe; min-height: 100vh; }
+    .theme-ocean .avatar-placeholder { background: rgba(255,255,255,0.1); color: #7dd3fc; }
+    .theme-ocean .avatar { border-color: rgba(125, 211, 252, 0.4); }
+    .theme-ocean .link-btn { background: rgba(255,255,255,0.1); backdrop-filter: blur(10px); border: 1px solid rgba(125, 211, 252, 0.2); color: #e0f2fe; }
+    .theme-ocean .link-btn:hover { background: rgba(255,255,255,0.18); }
+    .theme-ocean .footer a { color: rgba(224, 242, 254, 0.4); }
+
+    /* Sunset */
+    .theme-sunset body { background: linear-gradient(180deg, #7c2d12 0%, #c2410c 40%, #ea580c 70%, #f97316 100%); color: #fff7ed; min-height: 100vh; }
+    .theme-sunset .avatar-placeholder { background: rgba(255,255,255,0.15); color: #fed7aa; }
+    .theme-sunset .avatar { border-color: rgba(254, 215, 170, 0.5); }
+    .theme-sunset .link-btn { background: rgba(255,255,255,0.15); backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,0.2); color: #fff7ed; }
+    .theme-sunset .link-btn:hover { background: rgba(255,255,255,0.25); }
+    .theme-sunset .footer a { color: rgba(255, 247, 237, 0.4); }
+
+    /* Forest */
+    .theme-forest body { background: linear-gradient(180deg, #14532d 0%, #166534 50%, #15803d 100%); color: #dcfce7; min-height: 100vh; }
+    .theme-forest .avatar-placeholder { background: rgba(255,255,255,0.1); color: #86efac; }
+    .theme-forest .avatar { border-color: rgba(134, 239, 172, 0.4); }
+    .theme-forest .link-btn { background: rgba(255,255,255,0.1); backdrop-filter: blur(10px); border: 1px solid rgba(134, 239, 172, 0.2); color: #dcfce7; }
+    .theme-forest .link-btn:hover { background: rgba(255,255,255,0.18); }
+    .theme-forest .footer a { color: rgba(220, 252, 231, 0.4); }
+
+    /* Neon */
+    .theme-neon body { background: #0a0a0a; color: #f0f0f0; min-height: 100vh; }
+    .theme-neon .avatar-placeholder { background: #1a1a1a; color: #a855f7; border: 2px solid #a855f7; }
+    .theme-neon .avatar { border-color: #a855f7; }
+    .theme-neon .title { color: #e9d5ff; }
+    .theme-neon .link-btn { background: #1a1a1a; border: 1px solid #a855f7; color: #e9d5ff; box-shadow: 0 0 15px rgba(168, 85, 247, 0.15); }
+    .theme-neon .link-btn:hover { box-shadow: 0 0 30px rgba(168, 85, 247, 0.3); background: #1f1f1f; }
+    .theme-neon .footer a { color: #6b21a8; }
+
+    /* Pastel */
+    .theme-pastel body { background: linear-gradient(180deg, #fce7f3 0%, #ede9fe 50%, #dbeafe 100%); color: #4c1d95; min-height: 100vh; }
+    .theme-pastel .avatar-placeholder { background: rgba(255,255,255,0.6); color: #8b5cf6; }
+    .theme-pastel .avatar { border-color: rgba(139, 92, 246, 0.3); }
+    .theme-pastel .link-btn { background: rgba(255,255,255,0.6); backdrop-filter: blur(10px); border: 1px solid rgba(139, 92, 246, 0.15); color: #4c1d95; }
+    .theme-pastel .link-btn:hover { background: rgba(255,255,255,0.8); }
+    .theme-pastel .footer a { color: rgba(76, 29, 149, 0.4); }
+  </style>
+  <% if (page.custom_css) { %>
+  <style><%= page.custom_css %></style>
+  <% } %>
+</head>
+<body class="theme-<%= page.theme %>">
+  <div class="container">
+    <div style="padding-top: 40px;">
+      <% if (page.avatar_url) { %>
+        <img src="<%= page.avatar_url %>" alt="<%= page.title %>" class="avatar">
+      <% } else { %>
+        <div class="avatar-placeholder"><%= (page.title || 'L').charAt(0).toUpperCase() %></div>
+      <% } %>
+
+      <h1 class="title"><%= page.title %></h1>
+      <% if (page.bio) { %>
+        <p class="bio"><%= page.bio %></p>
+      <% } %>
+
+      <div class="links">
+        <% links.forEach(link => { %>
+          <a href="/<%= page.slug %>/click/<%= link.id %>" class="link-btn" target="_blank" rel="noopener">
+            <% if (link.icon) { %>
+              <span class="link-icon"><i class="<%= link.icon %>"></i></span>
+            <% } %>
+            <span class="link-text"><%= link.title %></span>
+            <span class="link-arrow"><i class="fas fa-chevron-right"></i></span>
+          </a>
+        <% }) %>
+      </div>
+
+      <% if (links.length === 0) { %>
+        <p style="text-align: center; opacity: 0.5; padding: 40px 0;">No links yet.</p>
+      <% } %>
+    </div>
+  </div>
+
+  <div class="footer">
+    <a href="/">Made with LinkPal</a>
+  </div>
+</body>
+</html>

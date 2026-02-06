@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %> - LinkPal</title>
+  <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <style>
+    .gradient-bg { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
+    .card { background: white; border-radius: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+    .btn-primary { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 10px 24px; border-radius: 8px; font-weight: 600; display: inline-block; text-align: center; transition: opacity 0.2s; }
+    .btn-primary:hover { opacity: 0.9; }
+    .btn-secondary { background: #f3f4f6; color: #374151; padding: 10px 24px; border-radius: 8px; font-weight: 600; display: inline-block; text-align: center; transition: background 0.2s; }
+    .btn-secondary:hover { background: #e5e7eb; }
+    .btn-danger { background: #ef4444; color: white; padding: 8px 16px; border-radius: 8px; font-weight: 600; display: inline-block; text-align: center; transition: opacity 0.2s; }
+    .btn-danger:hover { opacity: 0.9; }
+    .input-field { width: 100%; padding: 10px 14px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 14px; transition: border-color 0.2s; }
+    .input-field:focus { outline: none; border-color: #667eea; box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1); }
+    .nav-link { color: #6b7280; padding: 8px 16px; border-radius: 8px; transition: all 0.2s; }
+    .nav-link:hover { color: #374151; background: #f3f4f6; }
+    .badge-pro { background: linear-gradient(135deg, #f59e0b, #ef4444); color: white; font-size: 10px; padding: 2px 8px; border-radius: 99px; font-weight: 700; text-transform: uppercase; }
+    .badge-free { background: #e5e7eb; color: #6b7280; font-size: 10px; padding: 2px 8px; border-radius: 99px; font-weight: 700; text-transform: uppercase; }
+  </style>
+</head>
+<body class="bg-gray-50 min-h-screen">
+  <% if (isLoggedIn) { %>
+  <nav class="bg-white border-b border-gray-200">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between">
+      <a href="/dashboard" class="text-xl font-bold" style="background: linear-gradient(135deg, #667eea, #764ba2); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">LinkPal</a>
+      <div class="flex items-center gap-2">
+        <a href="/dashboard" class="nav-link text-sm">Dashboard</a>
+        <a href="/billing" class="nav-link text-sm">Billing</a>
+        <a href="/dashboard/settings" class="nav-link text-sm">Settings</a>
+        <% if (user && user.is_admin) { %>
+          <a href="/admin" class="nav-link text-sm text-purple-600">Admin</a>
+        <% } %>
+        <span class="<%= user && user.plan === 'pro' ? 'badge-pro' : 'badge-free' %>"><%= user ? user.plan : 'free' %></span>
+        <a href="/logout" class="nav-link text-sm text-red-500">Logout</a>
+      </div>
+    </div>
+  </nav>
+  <% } %>
+
+  <main>
+    <%- body %>
+  </main>
+
+  <footer class="text-center py-8 text-gray-400 text-sm">
+    &copy; <%= new Date().getFullYear() %> LinkPal. All rights reserved.
+  </footer>
+</body>
+</html>

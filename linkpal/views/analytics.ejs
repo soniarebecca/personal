@@ -1,0 +1,135 @@
+<div class="max-w-4xl mx-auto px-4 py-8">
+  <div class="mb-6">
+    <a href="/dashboard" class="text-sm text-gray-500 hover:text-gray-700 mb-2 inline-block"><i class="fas fa-arrow-left mr-1"></i>Back to Dashboard</a>
+    <div class="flex items-center justify-between">
+      <h1 class="text-2xl font-bold text-gray-800">Analytics: <%= page.title %></h1>
+      <div class="flex gap-2">
+        <a href="/dashboard/analytics/<%= page.id %>?days=7" class="btn-secondary text-sm py-1.5 px-3 <%= days === 7 ? 'ring-2 ring-purple-500' : '' %>">7d</a>
+        <a href="/dashboard/analytics/<%= page.id %>?days=30" class="btn-secondary text-sm py-1.5 px-3 <%= days === 30 ? 'ring-2 ring-purple-500' : '' %>">30d</a>
+        <a href="/dashboard/analytics/<%= page.id %>?days=90" class="btn-secondary text-sm py-1.5 px-3 <%= days === 90 ? 'ring-2 ring-purple-500' : '' %>">90d</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Summary Cards -->
+  <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+    <div class="card p-5 text-center">
+      <div class="text-3xl font-bold text-gray-800"><%= stats.views.toLocaleString() %></div>
+      <div class="text-sm text-gray-500 mt-1">Page Views</div>
+    </div>
+    <div class="card p-5 text-center">
+      <div class="text-3xl font-bold text-gray-800"><%= stats.clicks.toLocaleString() %></div>
+      <div class="text-sm text-gray-500 mt-1">Link Clicks</div>
+    </div>
+    <div class="card p-5 text-center">
+      <div class="text-3xl font-bold text-gray-800"><%= stats.views > 0 ? ((stats.clicks / stats.views) * 100).toFixed(1) : '0' %>%</div>
+      <div class="text-sm text-gray-500 mt-1">Click Rate</div>
+    </div>
+    <div class="card p-5 text-center">
+      <div class="text-3xl font-bold text-gray-800"><%= stats.linkClicks.length %></div>
+      <div class="text-sm text-gray-500 mt-1">Active Links</div>
+    </div>
+  </div>
+
+  <!-- Chart -->
+  <div class="card p-6 mb-8">
+    <h2 class="text-lg font-bold text-gray-800 mb-4">Views & Clicks Over Time</h2>
+    <canvas id="trafficChart" height="200"></canvas>
+  </div>
+
+  <div class="grid md:grid-cols-2 gap-6">
+    <!-- Top Links -->
+    <div class="card p-6">
+      <h2 class="text-lg font-bold text-gray-800 mb-4">Top Links by Clicks</h2>
+      <% if (stats.linkClicks.length === 0) { %>
+        <p class="text-gray-400 text-center py-4">No click data yet.</p>
+      <% } else { %>
+        <div class="space-y-3">
+          <% stats.linkClicks.forEach(link => { %>
+            <div class="flex items-center justify-between">
+              <div class="truncate flex-1 mr-4">
+                <div class="font-medium text-gray-800 text-sm"><%= link.title %></div>
+                <div class="text-xs text-gray-400 truncate"><%= link.url %></div>
+              </div>
+              <div class="text-sm font-bold text-gray-800"><%= link.clicks %></div>
+            </div>
+          <% }) %>
+        </div>
+      <% } %>
+    </div>
+
+    <!-- Top Referrers -->
+    <div class="card p-6">
+      <h2 class="text-lg font-bold text-gray-800 mb-4">Top Referrers</h2>
+      <% if (stats.topReferrers.length === 0) { %>
+        <p class="text-gray-400 text-center py-4">No referrer data yet.</p>
+      <% } else { %>
+        <div class="space-y-3">
+          <% stats.topReferrers.forEach(ref => { %>
+            <div class="flex items-center justify-between">
+              <div class="truncate flex-1 mr-4 text-sm text-gray-700"><%= ref.referrer || 'Direct' %></div>
+              <div class="text-sm font-bold text-gray-800"><%= ref.count %></div>
+            </div>
+          <% }) %>
+        </div>
+      <% } %>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script>
+const viewsByDay = <%- JSON.stringify(stats.viewsByDay) %>;
+const clicksByDay = <%- JSON.stringify(stats.clicksByDay) %>;
+
+// Build all dates in range
+const days = <%= days %>;
+const dates = [];
+for (let i = days - 1; i >= 0; i--) {
+  const d = new Date();
+  d.setDate(d.getDate() - i);
+  dates.push(d.toISOString().split('T')[0]);
+}
+
+const viewsMap = {};
+viewsByDay.forEach(v => viewsMap[v.day] = v.count);
+const clicksMap = {};
+clicksByDay.forEach(c => clicksMap[c.day] = c.count);
+
+new Chart(document.getElementById('trafficChart'), {
+  type: 'line',
+  data: {
+    labels: dates.map(d => {
+      const dt = new Date(d + 'T00:00:00');
+      return dt.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+    }),
+    datasets: [
+      {
+        label: 'Page Views',
+        data: dates.map(d => viewsMap[d] || 0),
+        borderColor: '#667eea',
+        backgroundColor: 'rgba(102, 126, 234, 0.1)',
+        fill: true,
+        tension: 0.4,
+      },
+      {
+        label: 'Link Clicks',
+        data: dates.map(d => clicksMap[d] || 0),
+        borderColor: '#764ba2',
+        backgroundColor: 'rgba(118, 75, 162, 0.1)',
+        fill: true,
+        tension: 0.4,
+      }
+    ]
+  },
+  options: {
+    responsive: true,
+    interaction: { intersect: false, mode: 'index' },
+    scales: {
+      y: { beginAtZero: true, ticks: { precision: 0 } },
+      x: { ticks: { maxTicksAutoSkip: true, maxRotation: 0 } }
+    },
+    plugins: { legend: { position: 'top' } }
+  }
+});
+</script>
